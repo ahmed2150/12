@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الامتحانات - نظم المعلومات الإلكترونية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a5f7a 0%, #0e3b4a 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .home-container {
+            max-width: 1000px;
+            margin: 50px auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .exams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .exam-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .exam-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .exam-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1a5f7a;
+            margin-bottom: 10px;
+        }
+
+        .exam-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .exam-info {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #1a5f7a 0%, #0e3b4a 100%);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: opacity 0.3s;
+        }
+
+        .start-btn:hover {
+            opacity: 0.85;
+        }
+
+        .exam-container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .back-btn {
+            background: #666;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .progress {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f0f8ff;
+            border-radius: 15px;
+            border-right: 4px solid #1a5f7a;
+        }
+
+        .options {
+            margin-bottom: 25px;
+        }
+
+        .true-false {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tf-btn {
+            padding: 12px 35px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .true-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .false-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .tf-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .mcq-option {
+            display: block;
+            margin-bottom: 12px;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .mcq-option:hover {
+            background: #e9ecef;
+        }
+
+        .mcq-option input {
+            margin-left: 12px;
+            transform: scale(1.1);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: #1a5f7a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 25px;
+            font-weight: bold;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .result.pass {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result.fail {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 12px;
+            background: #fff3cd;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            border-right: 3px solid #ffc107;
+        }
+
+        .wrong-list {
+            text-align: right;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .wrong-list ul {
+            margin-top: 10px;
+            padding-right: 20px;
+        }
+
+        .wrong-list li {
+            margin-bottom: 12px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 600px) {
+            .exam-container {
+                padding: 20px;
+            }
+            .question-text {
+                font-size: 1rem;
+                padding: 15px;
+            }
+            .tf-btn {
+                padding: 10px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div id="homePage" class="home-container">
+        <div class="header">
+            <h1>📚 نظام اختبارات نظم المعلومات الإلكترونية</h1>
+            <p>اختر الامتحان المناسب - كل امتحان يحتوي على مجموعة من الأسئلة المتنوعة</p>
+        </div>
+        <div class="exams-grid" id="examsGrid"></div>
+    </div>
+
+    <div id="examPage" style="display: none;">
+        <div class="exam-container">
+            <div class="exam-header">
+                <button class="back-btn" onclick="showHome()">🏠 الرئيسية</button>
+                <div class="progress" id="progress">السؤال 1 من 40</div>
+            </div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options" id="optionsArea"></div>
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn" onclick="prevQuestion()">◀ السابق</button>
+                <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">التالي ▶</button>
+            </div>
+            <button class="submit-btn" onclick="submitExam()">✅ إنهاء الامتحان وحساب النتيجة</button>
+            <div id="resultArea"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========================
+    // جميع الأسئلة من ملف PDF
+    // ========================
+    const allQuestions = [
+        // الامتحان الأول (1-45)
+        { text: "تعد بطاقات الائتمان من أشهر وسائل الدفع الإلكتروني في التجارة الإلكترونية.", type: "tf", correct: true, correction: "صحيح، بطاقات الائتمان من أكثر وسائل الدفع الإلكتروني شيوعاً." },
+        { text: "التجارة الإلكترونية تقتصر فقط على بيع وشراء السلع المادية عبر الإنترنت.", type: "tf", correct: false, correction: "خطأ، تشمل أيضاً السلع الرقمية والخدمات." },
+        { text: "يساعد الذكاء الاصطناعي في الكشف عن عمليات الاحتيال في أنظمة الدفع الإلكتروني.", type: "tf", correct: true, correction: "صحيح، يستخدم AI في اكتشاف الاحتيال." },
+        { text: "الاتصالات الآمنة الأكثر شيوعاً تستخدم بروتوكول SSL/TLS.", type: "tf", correct: true, correction: "صحيح، SSL/TLS هما البروتوكولان الأساسيان للتشفير." },
+        { text: "المتغيرات في PHP حساسة لحالة الأحرف (Case Sensitive).", type: "tf", correct: true, correction: "صحيح، $name و $Name مختلفان في PHP." },
+        { text: "تطبيق الواقع المعزز منخفضة جداً لجميع المتاجر الإلكترونية.", type: "tf", correct: false, correction: "خطأ، الواقع المعزز يستخدم في العديد من المتاجر الكبرى." },
+        { text: "لا حاجة لتأمين مواقع التجارة الإلكترونية إذا كانت المنتجات رقمية فقط.", type: "tf", correct: false, correction: "خطأ، المواقع الرقمية أيضاً تحتاج تأمين لحماية البيانات." },
+        { text: "استخدام بروتوكول HTTPS يحسن من مستوى الأمان في مواقع التجارة الإلكترونية.", type: "tf", correct: true, correction: "صحيح، HTTPS يوفر تشفيراً للبيانات." },
+        { text: "يعتبر نظام PayPal من أكثر الأنظمة نجاحاً في مجال نظم القيمة مسبقة الدفع الإلكتروني.", type: "tf", correct: true, correction: "صحيح، PayPal من أشهر أنظمة الدفع الإلكتروني." },
+        { text: "الدفع عبر المحافظ الإلكترونية يتم باستخدام البريد العادي.", type: "tf", correct: false, correction: "خطأ، يتم عبر الإنترنت وليس البريد العادي." },
+        { text: "هي قيم نقدية مخزنة إلكترونياً ومقبولة للدفع من متعهدين غير المصدر. (النقود الرقمية)", type: "mcq", options: ["الشكل الإلكتروني", "البطاقات البنكية", "النقود الرقمية", "بطاقات الائتمان"], correct: 2, correction: "النقود الرقمية هي الإجابة الصحيحة." },
+        { text: "من التهديدات التي تواجه سرية وخصوصية المعلومات الإلكترونية للمستهلك.", type: "mcq", options: ["الكوارث الطبيعية", "تخريب النظام", "الفيروسات", "كل ما سبق"], correct: 3, correction: "كل ما سبق من التهديدات." },
+        { text: "في لغة PHP، اسم المتغير يبدأ بـ:", type: "mcq", options: ["#", "$", "!", "&"], correct: 1, correction: "المتغيرات في PHP تبدأ بعلامة $" },
+        { text: "ماهي المخرجات المتوقعة: $x=10; $y='10'; var_dump($x==$y);", type: "mcq", options: ["Error", "Bool(false)", "Bool(true)", "True"], correct: 2, correction: "Bool(true) لأن == يقارن القيم فقط." },
+        { text: "ماهي مخرجات: $laptops = array('Mac','Lenovo','Dell','Hp'); echo gettype($laptops);", type: "mcq", options: ["Array", "Array(4)", "Object", "String"], correct: 0, correction: "Array هو نوع البيانات." },
+        { text: "أي نوع من البيانات لا تدعمه لغة PHP؟", type: "mcq", options: ["Int", "Float", "Complex", "String"], correct: 2, correction: "PHP لا تدعم الأعداد المركبة Complex." },
+        { text: "مخرجات: $a=array(16,5,2); $product=1; foreach($a as $v){$product*=$v;} echo $product;", type: "mcq", options: ["32", "60", "160", "1652"], correct: 2, correction: "16×5×2 = 160." },
+        { text: "في PHP أي من هذه يستخدم للتسلسل والترابط؟", type: "mcq", options: ["*", "+", " ", "."], correct: 3, correction: "النقطة (dot) تستخدم لربط النصوص." },
+        { text: "كيف يمكنك عرض النص في PHP؟", type: "mcq", options: ["display", "print", "echo", "write"], correct: 2, correction: "echo هي الطريقة الأكثر شيوعاً." },
+        { text: "ما هو نوع البيانات الصحيح لتخزين رقم هاتف في PHP؟", type: "mcq", options: ["int", "float", "string", "boolean"], correct: 2, correction: "string لأن رقم الهاتف يحتوي على أرقام وأحياناً رموز." },
+        { text: "استخدام نظم المعلومات والإنترنت لإنجاز المهام المتعلقة بالأعمال يعكس مفهوم:", type: "mcq", options: ["أعمال إلكترونية", "حوسبة سحابية", "ذكاء اصطناعي", "تجارة اجتماعية"], correct: 0, correction: "أعمال إلكترونية (E-Business)." },
+        { text: "شركات حجز تذاكر الطيران مثال على أي شكل من التجارة؟", type: "mcq", options: ["C2C", "B2G", "B2C", "B2B"], correct: 2, correction: "B2C (شركة إلى مستهلك)." },
+        { text: "الاستراتيجية التنافسية لتطوير مجالات سوقية جديدة للمنتجات المتخصصة تسمى:", type: "mcq", options: ["استراتيجية التميز", "استراتيجية التركيز", "استراتيجية التوزيع", "ريادة التكلفة"], correct: 1, correction: "استراتيجية التركيز (Focus Strategy)." },
+        { text: "شبكة تربط موارد مختارة من الإنترنت الخاصة بالشركة مع عملائها ومورديها:", type: "mcq", options: ["إنترانت", "إكسترانت", "إنترنت", "VPN"], correct: 1, correction: "الإكسترانت (Extranet)." },
+        { text: "أي مما يلي لا يعد من الأنشطة الرئيسية في سلسلة القيمة؟", type: "mcq", options: ["العمليات", "التوريدات والمشتريات", "التسويق والمبيعات", "الخدمات"], correct: 1, correction: "التوريدات من الأنشطة الداعمة وليست الرئيسية." },
+        { text: "الطبقة الرابعة من طبقات البنية التحتية لإدارة الأعمال الإلكترونية هي:", type: "mcq", options: ["خدمات إدارة الأعمال", "طبقة الشبكة", "طبقة برمجيات النظام", "طبقة التخزين"], correct: 0, correction: "خدمات إدارة الأعمال هي الطبقة الرابعة." },
+        { text: "من أمثلة طبقة تطبيقات خدمات الأعمال الإلكترونية:", type: "mcq", options: ["نظام إدارة علاقات العملاء CRM", "نظام إدارة قواعد البيانات", "نظام التشغيل ويندوز", "كابلات الإنترنت"], correct: 0, correction: "CRM من تطبيقات الأعمال الإلكترونية." },
+        { text: "مكان يلتقي فيه البائع والمشتري لتبادل السلع والخدمات عبر الإنترنت هو:", type: "mcq", options: ["البنك الإلكتروني", "المتجر التقليدي", "السوق الإلكتروني", "كل ما سبق"], correct: 2, correction: "السوق الإلكتروني (E-Marketplace)." },
+        { text: "نظام محوسب يتضمن التفاعلات والسلوكيات الاجتماعية باستخدام المدونات والويكي:", type: "mcq", options: ["الحوسبة الاجتماعية", "الشبكات الاجتماعية", "التجارة الاجتماعية", "الويب 2.0"], correct: 0, correction: "الحوسبة الاجتماعية (Social Computing)." },
+        { text: "المزادات الإلكترونية على الإنترنت تعكس النمط:", type: "mcq", options: ["B2B", "B2C", "C2C", "P2P"], correct: 2, correction: "C2C (مستهلك إلى مستهلك)." },
+        { text: "أي مما يلي ليس نوعاً رئيسياً للتجارة الإلكترونية؟", type: "mcq", options: ["B2B", "B2C", "C2C", "B2G"], correct: 3, correction: "B2G تصنيف فرعي وليس رئيسياً." },
+        { text: "الغرض من استخدام الشهادات الرقمية في التجارة الإلكترونية:", type: "mcq", options: ["تأكيد هوية المرسل", "تسريع الاتصال", "تخزين البيانات", "تشفير البريد"], correct: 0, correction: "تأكيد هوية المرسل (Authentication)." },
+        { text: "أي مما يلي مثال على البوابة (Portal)؟", type: "mcq", options: ["Microsoft Network MSN", "Google", "Yahoo", "كل ما سبق"], correct: 0, correction: "MSN من أمثلة البوابات." },
+        { text: "يمكن للمواقع الإلكترونية حماية بيانات المستخدمين بـ:", type: "mcq", options: ["مشاركة البيانات", "بروتوكول HTTPS", "كلمات مرور بسيطة", "تخزين في ملفات نصية"], correct: 1, correction: "HTTPS يوفر تشفيراً وحماية." },
+        { text: "الاستراتيجية التي تعكس العمل مع شركاء الأعمال في مشاريع مشتركة:", type: "mcq", options: ["استراتيجية التحالف", "ريادة التكلفة", "التركيز", "التميز"], correct: 0, correction: "استراتيجية التحالف (Alliance Strategy)." },
+        { text: "أي من الصيغ تعنى أن المتغيرين غير متساويان وليسا من نفس النوع?", type: "mcq", options: ["$a != $b", "$a !== $b", "$a == $b", "$a === $b"], correct: 1, correction: "!== للمقارنة بالقيمة والنوع." },
+        { text: "من القضايا القانونية المرتبطة بالتجارة الإلكترونية:", type: "mcq", options: ["الاحتيال بأسماء النطاق", "انتهاك الخصوصية", "الملكية الفكرية", "كل ما سبق"], correct: 3, correction: "كل ما سبق من القضايا القانونية." },
+        { text: "المصطلح الشامل للمنصات الإلكترونية والشبكات الداخلية والخارجية والإنترنت:", type: "mcq", options: ["التجارة الإلكترونية", "الأعمال الإلكترونية", "الحكومة الإلكترونية", "التعلم الإلكتروني"], correct: 1, correction: "الأعمال الإلكترونية (E-Business)." },
+        { text: "من مزايا المزادات الإلكترونية عبر الإنترنت:", type: "mcq", options: ["ارتفاع التكاليف", "محدودية الوصول", "زيادة فرص الوصول لأسواق جديدة", "الاعتماد على مواقع فعلية"], correct: 2, correction: "توسيع نطاق الوصول لأسواق جديدة." },
+        { text: "ما هو نموذج التجارة الإلكترونية الذي ينتمي إليه Amazon.com؟", type: "mcq", options: ["B2B", "B2C", "C2C", "P2P"], correct: 1, correction: "Amazon هي B2C بشكل أساسي." },
+        { text: "ما هو النمط الذي يعتبره eBay مثالاً له؟", type: "mcq", options: ["B2B", "B2C", "C2C", "B2G"], correct: 2, correction: "eBay هي C2C." },
+        { text: "أكثر أشكال التجارة الإلكترونية شيوعاً من حيث حجم التعاملات:", type: "mcq", options: ["B2B", "B2C", "C2C", "C2B"], correct: 0, correction: "B2B هي الأكبر حجماً." },
+        { text: "الممارسة الصحيحة عند إدارة كلمات المرور:", type: "mcq", options: ["كلمة واحدة لجميع الأجهزة", "تثبيت برامج حماية", "كلمات مرور قوية وتحديث دوري", "فتح جميع المنافذ"], correct: 2, correction: "كلمات مرور قوية مع تحديث دوري." },
+        { text: "ما هي الأداة التي تستخدم لعرض بيانات المنتجات أو الخدمات إلكترونياً؟", type: "mcq", options: ["الفهارس الإلكترونية", "محركات البحث", "البرامج الذكية", "عربات التسوق"], correct: 0, correction: "الفهارس الإلكترونية." },
+
+        // الامتحان الثاني (46-90)
+        { text: "محركات البحث تبحث في قواعد البيانات على الإنترنت بناءً على كلمات مفتاحية.", type: "tf", correct: true, correction: "صحيح، محركات البحث تقوم بذلك." },
+        { text: "XAMPP تستخدم لإنشاء سيرفر محلي لتشغيل PHP.", type: "tf", correct: true, correction: "صحيح، XAMPP بيئة تطوير محلية متكاملة." },
+        { text: "استراتيجية التحالف تعكس التعاون مع شركاء الأعمال.", type: "tf", correct: true, correction: "صحيح، التحالفات الإستراتيجية." },
+        { text: "إدارة الموارد البشرية من الأنشطة الداعمة في سلسلة القيمة.", type: "tf", correct: true, correction: "صحيح، وفقاً لنموذج بورتر." },
+        { text: "العميل لا يعتبر جزءاً من سلسلة التوريد.", type: "tf", correct: false, correction: "خطأ، العميل جزء مهم من سلسلة التوريد." },
+        { text: "www.eBay.com من أشهر مواقع المزادات الإلكترونية.", type: "tf", correct: true, correction: "صحيح، eBay من أشهر مواقع المزادات." },
+        { text: "في PHP يتم الوصول لعناصر المصفوفة باستخدام الأقواس المربعة [].", type: "tf", correct: true, correction: "صحيح، مثل $colors[1]" },
+        { text: "استراتيجية التميز تهدف للبيع بسعر أفضل من المنافسين.", type: "tf", correct: false, correction: "خطأ، هذه ريادة التكلفة، أما التميز فبالجودة والخدمة." },
+        { text: "الشبكة الداخلية للشركة تسمى إنترانت (Intranet).", type: "tf", correct: true, correction: "صحيح، الإنترانت داخل المؤسسة." },
+        { text: "التسويق والمبيعات من الأنشطة الأساسية في سلسلة القيمة.", type: "tf", correct: true, correction: "صحيح، حسب نموذج بورتر." },
+        { text: "طبقة التطبيقات هي الطبقة الرابعة في البنية التحتية للأعمال الإلكترونية.", type: "tf", correct: true, correction: "صحيح، بعد طبقات الشبكة والتخزين والبرمجيات." },
+        { text: "نظام إدارة علاقات العملاء (CRM) من أمثلة طبقة التطبيقات.", type: "tf", correct: true, correction: "صحيح، CRM تطبيق أعمال إلكترونية." },
+        { text: "المزادات الإلكترونية تعكس نمط C2C.", type: "tf", correct: true, correction: "صحيح، مستهلك إلى مستهلك." },
+        { text: "الشهادات الرقمية تستخدم لتأكيد هوية المرسل.", type: "tf", correct: true, correction: "صحيح، للمصادقة والتوثيق." },
+        { text: "الاستراتيجية التي تعكس العمل مع شركاء الأعمال تسمى استراتيجية التحالف.", type: "tf", correct: true, correction: "صحيح، Alliance Strategy." },
+        { text: "=== تستخدم للمقارنة بين القيم والنوع في PHP.", type: "tf", correct: true, correction: "صحيح، تقارن القيمة والنوع معاً." },
+        { text: "الاحتيال الإلكتروني من القضايا القانونية في التجارة الإلكترونية.", type: "tf", correct: true, correction: "صحيح، من أبرز القضايا." },
+        { text: "Amazon.com نموذج B2C.", type: "tf", correct: true, correction: "صحيح، شركة إلى مستهلك." },
+        { text: "eBay نموذج C2C.", type: "tf", correct: true, correction: "صحيح، مستهلك إلى مستهلك." },
+        { text: "أكثر أشكال التجارة شيوعاً من حيث الحجم هي B2C.", type: "tf", correct: false, correction: "خطأ، B2B هي الأكبر حجماً." },
+        { text: "من مزايا المزادات الإلكترونية زيادة فرص الوصول لأسواق جديدة.", type: "tf", correct: true, correction: "صحيح، من أهم المزايا." },
+        { text: "محركات البحث تبحث في قواعد البيانات باستخدام كلمات مفتاحية.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "عربات التسوق تستخدم لعرض بيانات المنتجات.", type: "tf", correct: false, correction: "خطأ، تستخدم لتجميع المنتجات قبل الشراء." },
+        { text: "XAMPP تستخدم لتشغيل PHP محلياً.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "عملية فحص قواعد اللغة وتدقيقها في PHP تسمى Parsing.", type: "tf", correct: true, correction: "صحيح، Parsing هي مرحلة التحليل." },
+        { text: "استراتيجية التركيز تهدف لتطوير مجالات سوقية جديدة ومتخصصة.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "التوريدات والمشتريات من الأنشطة الداعمة في سلسلة القيمة.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "العمليات من الأنشطة الأساسية في سلسلة القيمة.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "المصنعون ليسوا جزءاً من سلسلة التوريد.", type: "tf", correct: false, correction: "خطأ، المصنعون جزء أساسي." },
+        { text: "www.ebay.com لشراء الأسهم.", type: "tf", correct: false, correction: "خطأ، موقع مزادات." },
+        { text: "النقود الرقمية هي قيم نقدية مخزنة إلكترونياً.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "الأعمال الإلكترونية تشمل المنصات الإلكترونية والشبكات والإنترنت.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "أنظمة التوصية في Amazon تعتمد على الذكاء الاصطناعي.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "يمكن استخدام البريد الإلكتروني كأداة من أدوات الأعمال الإلكترونية.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "PayPal من أشهر بوابات الدفع الإلكتروني.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "يمكن استخدام الدفع الإلكتروني في معاملات B2B.", type: "tf", correct: true, correction: "صحيح، يستخدم بكثرة." },
+        { text: "تشفير البيانات وسيلة أساسية لتأمين المعاملات.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "المنتجات الرقمية لا تحتاج تأميناً.", type: "tf", correct: false, correction: "خطأ، تحتاج تأميناً." },
+        { text: "كلمة المرور '246810' قوية.", type: "tf", correct: false, correction: "خطأ، كلمات مرور متسلسلة ضعيفة." },
+        { text: "الخوادم (Servers) جزء أساسي من البنية التحتية.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "الهواتف الذكية جزء من البنية التحتية للتجارة الإلكترونية.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "الواقع المعزز يؤثر على قرارات الشراء.", type: "tf", correct: true, correction: "صحيح، يحسن تجربة المستخدم." },
+        { text: "يمكن استخدام الذكاء الاصطناعي لتوصية المنتجات.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "الميزة التنافسية تحقق حصة سوقية أكبر.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "تحليل البيانات الضخمة يساعد في اتخاذ قرارات أفضل.", type: "tf", correct: true, correction: "صحيح." },
+
+        // الامتحان الثالث (91-135)
+        { text: "بطاقات الصرف الشهري تختلف عن الائتمانية بأنها تسدد بالكامل خلال الشهر.", type: "tf", correct: true, correction: "صحيح، Charge Card." },
+        { text: "أسماء المتغيرات في PHP تتأثر بحالة الأحرف.", type: "tf", correct: true, correction: "صحيح، Case Sensitive." },
+        { text: "CRM جزء من البنية التحتية للأعمال الإلكترونية.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "الأعمال الإلكترونية تعتمد فقط على الحوسبة السحابية.", type: "tf", correct: false, correction: "خطأ، تعتمد على عدة تقنيات." },
+        { text: "التجارة الإلكترونية توفر بيانات تحليلية لفهم سلوك العملاء.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "الاحتيال الإلكتروني من التحديات الأمنية.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "تحسين شدة التوصيل من أهداف الميزة التنافسية.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "المحافظ الرقمية مثل فودافون كاش من نظم الدفع الإلكتروني.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "التجارة الإلكترونية تعتمد على بنية تحتية رقمية.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "Chatbots يمكنها العمل 24 ساعة.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "Second Life أشهر مثال على العالم الافتراضي.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "الأقواس {} في PHP تحدد كتل التعليمات البرمجية.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "الأمن والثقة من القضايا المهمة.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "الحوسبة الاجتماعية تهدف لتقليل التفاعل.", type: "tf", correct: false, correction: "خطأ، تهدف لزيادة التفاعل." },
+        { text: "لا حاجة لـ DBMS في التجارة الإلكترونية.", type: "tf", correct: false, correction: "خطأ، DBMS ضروري." },
+        { text: "من مكونات البنية التحتية: الأجهزة والبرمجيات والشبكات وقواعد البيانات.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "الدفع الإلكتروني لا يمكن استخدامه في B2B.", type: "tf", correct: false, correction: "خطأ، يمكن استخدامه." },
+        { text: "المصفوفات (Arrays) من أنواع البيانات في PHP.", type: "tf", correct: true, correction: "صحيح، Array نوع بيانات." },
+        { text: "الإنترانت تربط موظفي الشركة داخلياً.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "الأنشطة اللوجستية الداخلية والخارجية من الأنشطة الداعمة.", type: "tf", correct: false, correction: "خطأ، من الأنشطة الأساسية." },
+        { text: "الإكسترانت تربط الشركة بشركائها وعملائها.", type: "tf", correct: true, correction: "صحيح." },
+        { text: "الأمن والخصوصية معوق تقني فقط.", type: "tf", correct: false, correction: "خطأ، معوق تقني وتنظيمي وبيئي." },
+        { text: "ما هو النمط الذي يمثله موقع PayPal؟", type: "mcq", options: ["B2B", "B2C", "B2B2C", "لا شيء مما سبق"], correct: 1, correction: "PayPal خدمات B2C بشكل أساسي." },
+        { text: "الاستراتيجية المصممة للمنافسة في جميع الأسواق العالمية:", type: "mcq", options: ["التميز", "الابتكار", "التركيز", "ريادة التكلفة"], correct: 3, correction: "ريادة التكلفة على المستوى العالمي." },
+        { text: "هو التقنية التي تعتمد على الدردشة عبر الإنترنت والروبوتات:", type: "mcq", options: ["التجارة الإلكترونية", "تجارة المحادثة", "مركز تجاري", "لا شيء"], correct: 1, correction: "تجارة المحادثة (Conversational Commerce)." },
+        { text: "مجموعة من المتاجر الفردية تحت عنوان إنترنت واحد:", type: "mcq", options: ["التجارة الإلكترونية", "تجارة محدثة", "مركز تجاري إلكتروني", "سوق إلكتروني"], correct: 2, correction: "مركز تجاري إلكتروني (Cyber Mall)." },
+        { text: "استخدام الإنترنت لتقديم الخدمات العامة للمواطنين:", type: "mcq", options: ["B2B", "B2C", "G2C", "C2C"], correct: 2, correction: "G2C (حكومة إلى مواطن)." },
+        { text: "عدد الأنشطة الأساسية في سلسلة القيمة:", type: "mcq", options: ["4", "5", "9", "3"], correct: 1, correction: "5 أنشطة أساسية." },
+        { text: "عدد الأنشطة الداعمة في سلسلة القيمة:", type: "mcq", options: ["4", "5", "9", "3"], correct: 0, correction: "4 أنشطة داعمة." },
+        { text: "عدد أنشطة سلسلة القيمة الكلي:", type: "mcq", options: ["5", "4", "9", "10"], correct: 2, correction: "9 أنشطة (5 أساسية + 4 داعمة)." },
+        { text: "من مزايا التجارة الإلكترونية للمنظمات:", type: "mcq", options: ["العمل 24 ساعة", "تفصيل المنتج", "توفير المنتجات", "كل ما سبق"], correct: 3, correction: "كل ما سبق." },
+        { text: "من مزايا التجارة الإلكترونية للعملاء:", type: "mcq", options: ["توفير المعلومات", "المشاركة في المزادات", "كل ما سبق", "أسعار أقل"], correct: 2, correction: "كل ما سبق." },
+        { text: "من مزايا التجارة الإلكترونية للمجتمع:", type: "mcq", options: ["العمل عن بعد", "توفير فرص عمل", "كل ما سبق", "تحسين مستويات العمالة"], correct: 2, correction: "كل ما سبق." },
+        { text: "نقطة دخول يستخدمها متصفحو الشبكة للوصول للبيانات:", type: "mcq", options: ["البوابات المعلوماتية", "أسواق إلكترونية", "محركات بحث", "لا شيء"], correct: 0, correction: "البوابات المعلوماتية." },
+        { text: "من أهم أشكال القضايا القانونية:", type: "mcq", options: ["السطو الإلكتروني", "الخصوصية", "الاحتيال", "كل ما سبق"], correct: 3, correction: "كل ما سبق." },
+
+        // أسئلة إضافية من الصفحات الأخيرة
+        { text: "هي تنفيذ المعاملات التجارية المختلفة في أي مكان وفي أي وقت.", type: "mcq", options: ["التجارة عبر الأجهزة المتصلة", "السوق الإلكتروني", "التجارة الإلكترونية", "الحوسبة المتنقلة"], correct: 2, correction: "التجارة الإلكترونية (Mobility)." },
+        { text: "أمثلة على التعاملات P2P:", type: "mcq", options: ["تسليم فواتير", "تبادل البيانات", "المزادات الإلكترونية", "كل ما سبق"], correct: 3, correction: "كل ما سبق." },
+        { text: "شبكة تستخدم الإنترنت لربط مجموعة شبكات داخلية:", type: "mcq", options: ["الإنترنت", "الإكسترانت", "الإنترانت", "VPN"], correct: 1, correction: "الإكسترانت." },
+        { text: "هل أسماء المتغيرات في PHP تتأثر بحالة الحرف؟", type: "mcq", options: ["صح", "خطأ", "أحياناً", "لا"], correct: 0, correction: "صح، PHP حساسة لحالة الأحرف." },
+        { text: "محاكاة ثلاثية الأبعاد يستطيع المستخدم من خلالها التعامل مع البيئة الافتراضية:", type: "mcq", options: ["Chat GPT", "Avatar", "Second Life", "Metaverse"], correct: 2, correction: "Second Life." },
+        { text: "أي مما يلي لا يعد ضمن مجالات الأعمال التقليدية؟", type: "mcq", options: ["التصنيع", "التسويق", "الإنتاج", "البيع عبر الإنترنت"], correct: 3, correction: "البيع عبر الإنترنت من الأعمال الإلكترونية." },
+        { text: "إذا كان الموقع يقدم خدمات متنوعة من واجهة واحدة فهو:", type: "mcq", options: ["بوابة", "موقع عادي", "متجر", "منصة"], correct: 0, correction: "بوابة (Portal)." },
+        { text: "انستا باي يمكن تصنيفها ضمن:", type: "mcq", options: ["برامج جاهزة", "تطبيق دفع إلكتروني", "نظام بنكي", "بوابة"], correct: 1, correction: "تطبيق دفع إلكتروني." },
+        { text: "الشبكات التي تربط الأشخاص داخل الشركة:", type: "mcq", options: ["الإنترنت", "الإكسترانت", "الإنترانت", "VPN"], correct: 2, correction: "الإنترانت." },
+        { text: "أي مما يلي ليس من وظائف التجارة الإلكترونية؟", type: "mcq", options: ["التسويق", "الدعاية", "التخزين بالمستودعات", "البيع"], correct: 2, correction: "التخزين بالمستودعات من الأنشطة التقليدية." }
+    ];
+
+    // توزيع الأسئلة على 4 امتحانات
+    const examRanges = [
+        { start: 0, end: 45, title: "📘 الامتحان الأول", desc: "مفاهيم التجارة الإلكترونية وأساسيات PHP" },
+        { start: 45, end: 90, title: "📙 الامتحان الثاني", desc: "استراتيجيات وسلسلة القيمة والتجارة الإلكترونية" },
+        { start: 90, end: 130, title: "📗 الامتحان الثالث", desc: "البنية التحتية والأمان والذكاء الاصطناعي" },
+        { start: 130, end: 180, title: "📕 الامتحان الرابع", desc: "متقدم - بوابات الدفع والمزادات والقضايا القانونية" }
+    ];
+
+    let currentExam = null;
+    let currentIndex = 0;
+    let userAnswers = [];
+    let examQuestions = [];
+
+    function showHome() {
+        document.getElementById('homePage').style.display = 'block';
+        document.getElementById('examPage').style.display = 'none';
+        renderExamsGrid();
+    }
+
+    function renderExamsGrid() {
+        const grid = document.getElementById('examsGrid');
+        grid.innerHTML = '';
+        examRanges.forEach((exam, idx) => {
+            const actualCount = Math.min(exam.end, allQuestions.length) - exam.start;
+            const card = document.createElement('div');
+            card.className = 'exam-card';
+            card.innerHTML = `
+                <div class="exam-number">${idx + 1}</div>
+                <div class="exam-title">${exam.title}</div>
+                <div class="exam-info">${exam.desc}</div>
+                <div class="exam-info">📝 ${actualCount} سؤالاً</div>
+                <button class="start-btn" onclick="startExam(${idx})">▶ ابدأ الامتحان</button>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function startExam(examIdx) {
+        currentExam = examIdx;
+        const range = examRanges[examIdx];
+        const end = Math.min(range.end, allQuestions.length);
+        examQuestions = allQuestions.slice(range.start, end);
+        userAnswers = new Array(examQuestions.length).fill(null);
+        currentIndex = 0;
+        
+        document.getElementById('homePage').style.display = 'none';
+        document.getElementById('examPage').style.display = 'block';
+        
+        renderQuestion();
+        updateProgress();
+    }
+
+    function renderQuestion() {
+        const q = examQuestions[currentIndex];
+        document.getElementById('questionText').innerHTML = `<strong>${currentIndex + 1}.</strong> ${q.text}`;
+        
+        const optionsDiv = document.getElementById('optionsArea');
+        optionsDiv.innerHTML = '';
+        
+        if (q.type === 'tf') {
+            optionsDiv.innerHTML = `
+                <div class="true-false">
+                    <button class="tf-btn true-btn" onclick="answerTF(true)">✓ صح</button>
+                    <button class="tf-btn false-btn" onclick="answerTF(false)">✗ خطأ</button>
+                </div>
+            `;
+            if (userAnswers[currentIndex] !== null) {
+                highlightTFAnswer(userAnswers[currentIndex]);
+            }
+        } else {
+            q.options.forEach((opt, optIdx) => {
+                const isChecked = (userAnswers[currentIndex] === optIdx);
+                optionsDiv.innerHTML += `
+                    <label class="mcq-option">
+                        <input type="radio" name="mcq" value="${optIdx}" onchange="answerMCQ(${optIdx})" ${isChecked ? 'checked' : ''}>
+                        <span>${String.fromCharCode(65+optIdx)}. ${opt}</span>
+                    </label>
+                `;
+            });
+        }
+        
+        document.getElementById('resultArea').innerHTML = '';
+        updateNavButtons();
+    }
+
+    function highlightTFAnswer(answer) {
+        const btns = document.querySelectorAll('.tf-btn');
+        btns.forEach(btn => {
+            btn.style.opacity = '0.6';
+        });
+        if (answer === true) {
+            const trueBtn = document.querySelector('.true-btn');
+            if (trueBtn) trueBtn.style.opacity = '1';
+        } else {
+            const falseBtn = document.querySelector('.false-btn');
+            if (falseBtn) falseBtn.style.opacity = '1';
+        }
+    }
+
+    function answerTF(answer) {
+        userAnswers[currentIndex] = answer;
+        highlightTFAnswer(answer);
+        
+        const q = examQuestions[currentIndex];
+        if (answer === q.correct) {
+            showFeedback("✅ إجابة صحيحة!", "pass");
+        } else {
+            const correctionText = q.correction || (q.type === 'tf' ? "الإجابة الصحيحة هي " + (q.correct ? "صح" : "خطأ") : "");
+            showFeedback(`❌ خطأ. ${correctionText}`, "fail");
+        }
+    }
+
+    function answerMCQ(optIdx) {
+        userAnswers[currentIndex] = optIdx;
+        
+        const q = examQuestions[currentIndex];
+        if (optIdx === q.correct) {
+            showFeedback("✅ إجابة صحيحة!", "pass");
+        } else {
+            const correctLetter = String.fromCharCode(65 + q.correct);
+            const correctText = q.options[q.correct];
+            const correctionText = q.correction || `الإجابة الصحيحة هي ${correctLetter}. ${correctText}`;
+            showFeedback(`❌ خطأ. ${correctionText}`, "fail");
+        }
+    }
+
+    function showFeedback(message, type) {
+        const resultDiv = document.getElementById('resultArea');
+        resultDiv.innerHTML = `<div class="result ${type}" style="padding:10px; margin-top:10px;">${message}</div>`;
+        setTimeout(() => {
+            if (document.getElementById('resultArea').innerHTML.includes(message)) {
+                const current = document.getElementById('resultArea').innerHTML;
+                if (current === resultDiv.innerHTML) {
+                    resultDiv.innerHTML = '';
+                }
+            }
+        }, 2500);
+    }
+
+    function nextQuestion() {
+        if (currentIndex < examQuestions.length - 1) {
+            currentIndex++;
+            renderQuestion();
+            updateProgress();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion();
+            updateProgress();
+        }
+    }
+
+    function updateProgress() {
+        document.getElementById('progress').innerHTML = `السؤال ${currentIndex + 1} من ${examQuestions.length}`;
+        updateNavButtons();
+    }
+
+    function updateNavButtons() {
+        document.getElementById('prevBtn').disabled = (currentIndex === 0);
+        document.getElementById('nextBtn').disabled = (currentIndex === examQuestions.length - 1);
+    }
+
+    function submitExam() {
+        let score = 0;
+        let answered = 0;
+        const results = [];
+        
+        for (let i = 0; i < examQuestions.length; i++) {
+            const q = examQuestions[i];
+            const userAnswer = userAnswers[i];
+            
+            if (userAnswer !== null) {
+                answered++;
+                let isCorrect = false;
+                if (q.type === 'tf') {
+                    isCorrect = (userAnswer === q.correct);
+                } else {
+                    isCorrect = (userAnswer === q.correct);
+                }
+                if (isCorrect) score++;
+                if (!isCorrect) {
+                    let correctAnswer = q.type === 'tf' ? (q.correct ? 'صح' : 'خطأ') : `${String.fromCharCode(65+q.correct)}. ${q.options[q.correct]}`;
+                    results.push({
+                        num: i + 1,
+                        text: q.text.length > 60 ? q.text.substring(0, 60) + '...' : q.text,
+                        correction: q.correction || `الصحيح: ${correctAnswer}`
+                    });
+                }
+            }
+        }
+        
+        const percentage = (score / examQuestions.length) * 100;
+        const grade = percentage >= 60 ? "ناجح ✅" : "راسب ❌";
+        
+        let wrongListHtml = '';
+        if (results.length > 0) {
+            wrongListHtml = '<div class="wrong-list"><strong>📌 الأخطاء (مع التصحيح):</strong><ul>';
+            results.slice(0, 15).forEach(r => {
+                wrongListHtml += `<li><strong>سؤال ${r.num}:</strong> ${r.text}<br><span style="color:#856404;">✏️ التصحيح: ${r.correction}</span></li>`;
+            });
+            if (results.length > 15) wrongListHtml += `<li>... و${results.length - 15} خطأ آخر</li>`;
+            wrongListHtml += '</ul></div>';
+        } else {
+            wrongListHtml = '<div style="margin-top:15px;"><strong>🎉 ممتاز! لا توجد أخطاء</strong></div>';
+        }
+        
+        document.getElementById('resultArea').innerHTML = `
+            <div class="result ${percentage >= 60 ? 'pass' : 'fail'}">
+                <h3>🎯 نتيجتك: ${score} / ${examQuestions.length}</h3>
+                <h4>النسبة المئوية: ${percentage.toFixed(1)}% - ${grade}</h4>
+                <p>✅ تم حل ${answered} سؤالاً من ${examQuestions.length}</p>
+                ${wrongListHtml}
+                <button onclick="showHome()" style="margin-top:20px; padding:12px 25px; background:#1a5f7a; color:white; border:none; border-radius:8px; cursor:pointer; font-size:1rem;">🏠 العودة للصفحة الرئيسية</button>
+            </div>
+        `;
+    }
+
+    renderExamsGrid();
+    showHome();
+</script>
+</body>
+</html>
